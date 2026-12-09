@@ -7,7 +7,7 @@ The code is organized into two subprojects:
 | Folder | Description |
 | --- | --- |
 | [`hiner/`](hiner/) | Implementation of **HINER: Neural Representation for Hyperspectral Image**. It focuses on hyperspectral image compression and downstream classification on compressed HSI. |
-| [`hiner++/`](hiner++/) | Implementation of **HINER++ / Compression as Restoration**. It extends implicit HSI representation to compression and restoration tasks, including denoising, inpainting, spatial super-resolution, and spectral super-resolution. |
+| [`hiner++/`](hiner++/) | Implementation of **HINER++ / Compression as Restoration**. It extends implicit HSI representation to compression and restoration tasks, including denoising, inpainting, spatial super-resolution, and spectral super-resolution. It also supports [classification of compressed HSI](hiner++/readme.md#36-classification). |
 
 For installation, datasets, training commands, and task-specific usage, please refer to the README inside each subfolder:
 
