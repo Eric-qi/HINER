@@ -344,6 +344,70 @@ python example/compress.py \
 
 </details>
 
+### 3.6 Classification
+
+Run these commands from `hiner++/` on a CUDA GPU. The examples were tested with Python 3.11 and PyTorch 2.8. Install the repository requirements and these extra packages.
+
+```bash
+python -m pip install 'constriction==0.5.0' decord imageio matplotlib scikit-learn
+```
+
+The examples use the bundled Indian Pines data. For Pavia University, replace `--scene indian` with `--scene pavia --data /path/to/PaviaU_classification.mat` in each command.
+
+<details>
+<summary>Prepare Pavia University data</summary>
+
+Download the cube, label map, and training coordinates. [PaviaU.mat](https://raw.githubusercontent.com/gokriznastic/HybridSN/master/data/PaviaU.mat) · [PaviaU_gt.mat](https://raw.githubusercontent.com/gokriznastic/HybridSN/master/data/PaviaU_gt.mat) · [MLRsub_Newdemo.zip](https://www.lx.it.pt/~jun/MLRsub_Newdemo.zip)
+
+```bash
+python example/classification.py --stage prepare-pavia \
+    --cube /path/to/PaviaU.mat --ground-truth /path/to/PaviaU_gt.mat \
+    --training-annotations /path/to/MLRsub_Newdemo.zip \
+    --data /path/to/PaviaU_classification.mat
+```
+
+</details>
+
+#### 1. Train from scratch
+
+`--stage all` runs regression, compression, classifier training, and testing. Choose a new output directory and set `--regression-epochs` to `300` or `900`. Classifier training uses 300 epochs for Indian Pines and 500 for Pavia University.
+
+```bash
+CUDA_VISIBLE_DEVICES=0 python example/classification.py --stage all --scene indian \
+    --regression-epochs 300 --out-dir output/classification/indian-300
+```
+
+#### 2. Train from an existing model
+
+**With a HINER++ regression checkpoint (`.pth`).** Compress it first, then train the classifier. Use the same checkpoint and output directory in both commands.
+
+```bash
+CUDA_VISIBLE_DEVICES=0 python example/classification.py --stage compress --scene indian \
+    --regression-checkpoint /path/to/epoch300.pth --out-dir output/classification/from-regression
+
+CUDA_VISIBLE_DEVICES=0 python example/classification.py --stage train --scene indian \
+    --regression-checkpoint /path/to/epoch300.pth --out-dir output/classification/from-regression
+```
+
+**With a quantized model (`.official-range` bitstream).** Use the bitstream saved under `codec/` by `--stage all` or `--stage compress`. To use ISI as in the reported experiments, replace `--no-isi` with `--regression-checkpoint /path/to/matching-checkpoint.pth`.
+
+```bash
+CUDA_VISIBLE_DEVICES=0 python example/classification.py --stage train --scene indian \
+    --compressed-stream /path/to/indian-hiner2.official-range --no-isi \
+    --out-dir output/classification/from-bitstream
+```
+
+#### 3. Test trained classifier weights
+
+Pass the original scene data and the training output directory. For imported results, place `best_oa.pth`, `last.pth`, and `test_cube.pth` under its `checkpoints/` directory.
+
+```bash
+CUDA_VISIBLE_DEVICES=0 python example/classification.py --stage evaluate --scene indian \
+    --out-dir output/classification/indian-300
+```
+
+The terminal shows OA, AA, and κ for the best and final checkpoints with plain inference, 3 × 3 smoothing, eight-direction test-time augmentation, and their combination. `evaluation.json` includes the full metrics and per-class accuracy.
+
 ## Important Arguments
 
 | Argument | Description |
