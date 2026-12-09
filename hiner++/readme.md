@@ -354,6 +354,8 @@ python -m pip install 'constriction==0.5.0' decord imageio matplotlib scikit-lea
 
 The examples use the bundled Indian Pines data. For Pavia University, replace `--scene indian` with `--scene pavia --data /path/to/PaviaU_classification.mat` in each command.
 
+For reference, see our checkpoints and test results for Indian Pines and Pavia University in the [HINER++ Classification Checkpoints release](https://github.com/Eric-qi/HINER/releases/tag/HINERpp-classification-v2).
+
 <details>
 <summary>Prepare Pavia University data</summary>
 
